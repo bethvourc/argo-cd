@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Release branches selected by hack/supported-release-branches.sh receive patch bumps for the Go toolchain, Helm, and Kustomize.",
+  "description": "Release branches selected by hack/supported-release-branches.sh receive three kinds of updates only: patch bumps for the Go toolchain, Helm, and Kustomize; ubuntu base image digest updates; and updates of the pinned Ubuntu git package.",
   "packageRules": [
     {
       "description": "Disable every update on release branches. Master is unchanged.",
@@ -92,6 +92,22 @@
         "patch"
       ],
       "enabled": false
+    },
+    {
+      "description": "Re-enable the pinned Ubuntu git apt package on release branches. The -updates and -security pockets only keep the latest version, so a pin that reads one of them stops building as soon as Ubuntu ships the next git update. Matching on the Ubuntu archive URL leaves the Debian builder pin disabled.",
+      "matchBaseBranches": [
+        "/^release-\\d+\\.\\d+$/"
+      ],
+      "matchDatasources": [
+        "deb"
+      ],
+      "matchDepNames": [
+        "git"
+      ],
+      "matchRegistryUrls": [
+        "/^https?://((archive|security)\\.ubuntu\\.com/ubuntu|ports\\.ubuntu\\.com/ubuntu-ports)[/?]/"
+      ],
+      "enabled": true
     },
     {
       "description": "No lock file maintenance on release branches. That would bump modules outside the Go toolchain patch.",
